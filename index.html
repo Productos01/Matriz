@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz de Productos y Servicios — TU Financiera SAECA</title>
+<style>
+:root {
+  --navy:#1A3A5C; --navy-mid:#2A4A6E; --blue:#4A7FB5; --accent:#3B9EDE; --accent-lt:#7CB4E0;
+  --white:#FFFFFF; --off:#F4F7FB; --gl:#EBF1F8; --gb:#D0DCE8; --gt:#546E7A; --dk:#1A2D3E;
+  --green:#1A7A46; --gbg:#D6F0E3;
+  --amber:#8C6200; --abg:#FFF3CD;
+  --purple:#6B21A8; --pbg:#EDE9FE;
+  --slate:#607D8B; --sbg:#ECEFF1;
+  --blue-lt:#E6F1FB; --blue-dk:#185FA5;
+  --teal:#0F6E56; --tealbg:#E1F5EE;
+  --orange:#8C4A00; --orangebg:#FEF0E6;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Calibri,sans-serif;background:var(--off);color:var(--dk);min-height:100vh;display:flex;flex-direction:column;font-size:13px}
+
+/* ── HEADER ── */
+.hdr{background:var(--navy);position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.22)}
+.hdr-top{display:flex;align-items:flex-end;justify-content:space-between;padding:12px 24px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.org{font-size:10px;letter-spacing:.15em;color:var(--accent-lt);font-weight:600;display:block;margin-bottom:2px}
+h1{font-size:17px;font-weight:700;color:#fff}
+.meta{font-size:10px;color:var(--accent-lt);text-align:right;line-height:1.8}
+
+
+
+/* ── BLOQUES TABS ── */
+.tabs{background:var(--navy-mid);display:flex;overflow-x:auto;padding:0 24px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:8px 14px;font-size:11.5px;font-weight:600;cursor:pointer;color:#a8c8e8;
+  border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s;user-select:none}
+.tab:hover{color:#e0f0ff}
+.tab.on{color:#fff;border-bottom-color:var(--accent);background:rgba(59,158,222,.12)}
+.tcnt{font-size:9.5px;font-weight:600;padding:1px 5px;border-radius:10px;
+  background:rgba(59,158,222,.22);color:var(--accent-lt);margin-left:4px}
+
+/* ── FILTER BAR ── */
+.fbar{display:flex;gap:7px;flex-wrap:wrap;padding:9px 24px;background:var(--white);
+  border-bottom:1px solid var(--gb);position:sticky;top:var(--hdr-h,88px);z-index:90;align-items:center}
+.fbar-lbl{font-size:10px;font-weight:700;color:var(--gt);letter-spacing:.08em;margin-right:2px}
+.fpill{padding:3px 11px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--gb);color:var(--gt);background:var(--off);
+  transition:all .15s;user-select:none;display:inline-flex;align-items:center;gap:5px}
+.fpill:hover{border-color:var(--accent-lt)}
+.fpill.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+
+/* ── CONTENT ── */
+.content{padding:16px 24px 48px;flex:1}
+
+/* Category heading in "Todos" mode */
+.cat-block{margin-bottom:24px}
+.cat-heading{display:flex;align-items:center;gap:9px;margin-bottom:12px;padding-bottom:5px;border-bottom:2px solid var(--gl)}
+.cat-num{width:26px;height:26px;border-radius:6px;background:var(--navy);color:#fff;
+  font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cat-title-txt{font-size:13px;font-weight:700;color:var(--navy)}
+.cat-sub-txt{font-size:11px;color:var(--gt);margin-left:1px}
+
+/* Subsection label */
+.sec{margin-bottom:14px}
+.sec-hdr{display:flex;overflow:hidden;border-radius:4px;margin-bottom:0;background:var(--gl)}
+.sec-bar{width:4px;background:var(--blue);flex-shrink:0}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--blue);padding:5px 10px}
+
+/* Panel (tabbed mode) */
+.panel{display:none}.panel.on{display:block}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;border-radius:8px;border:0.5px solid var(--gb);background:var(--white);margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:11.5px;table-layout:fixed}
+thead tr{border-bottom:1.5px solid var(--gb);background:var(--gl)}
+th{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--gt);padding:7px 10px;text-align:left;overflow:hidden;word-wrap:break-word}
+td{padding:7px 10px;border-bottom:0.5px solid var(--gl);vertical-align:top;color:var(--dk);
+  word-wrap:break-word;overflow-wrap:break-word}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#F8FBFF}
+.prod-name{font-weight:600;font-size:12px;color:var(--dk);line-height:1.3}
+.prod-desc{font-size:10.5px;color:var(--gt);margin-top:2px;line-height:1.4}
+.obs{font-size:10.5px;color:var(--gt);line-height:1.35}
+td.no-hab{opacity:.55}
+
+/* ── BADGES ── */
+.badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.b-si{background:var(--gbg);color:var(--green)}
+.b-parcial{background:var(--abg);color:var(--amber)}
+.b-no{background:var(--sbg);color:var(--slate)}
+.b-base{background:var(--blue-lt);color:var(--blue-dk)}
+.b-dif{background:var(--pbg);color:var(--purple)}
+.b-cre{background:var(--tealbg);color:var(--teal)}
+.b-per{background:#EAF3DE;color:#3B6D11}
+.b-emp{background:var(--abg);color:var(--amber)}
+.b-amb{background:#EBF1F8;color:#2A4A6E}
+.b-jov{background:#FAEEDA;color:#633806}
+.b-pyme{background:#FEF0E6;color:var(--orange)}
+.b-prem{background:var(--pbg);color:var(--purple)}
+.b-mic{background:#E1F5EE;color:var(--teal)}
+.b-sal{background:#FFF3CD;color:#8C6200}
+.b-agro{background:#EAF3DE;color:#27500A}
+
+/* ── STATS BAR ── */
+.stats{display:flex;gap:8px;flex-wrap:wrap;padding:10px 24px;background:var(--white);border-bottom:1px solid var(--gb)}
+.stat{background:var(--off);border:0.5px solid var(--gb);border-radius:8px;padding:6px 14px;text-align:center}
+.stat-n{font-size:18px;font-weight:700;color:var(--navy);line-height:1}
+.stat-l{font-size:10px;color:var(--gt);margin-top:2px}
+
+footer{background:var(--navy-mid);color:var(--accent-lt);font-size:10px;
+  padding:9px 24px;text-align:center;border-top:1px solid rgba(255,255,255,.06)}
+</style>
+</head>
+<body>
+
+<header class="hdr" id="hdr">
+  <div class="hdr-top">
+    <div><span class="org">TU FINANCIERA SAECA</span><h1>Matriz de Productos y Servicios</h1></div>
+    <div class="meta">Productos · Versión 1.1 · <span id="fecha"></span></div>
+  </div>
+
+  <nav class="tabs" id="nav"></nav>
+</header>
+
+<div class="stats" id="statsbar"></div>
+
+<div class="fbar" id="fbar">
+  <span class="fbar-lbl">FILTRAR</span>
+  <span class="fpill on" data-f="todos" onclick="setFilter('todos',this)"><span class="dot" style="background:#aaa"></span>Todo</span>
+  <span class="fpill" data-f="SI" onclick="setFilter('SI',this)"><span class="dot" style="background:var(--green)"></span>Habilitado</span>
+  <span class="fpill" data-f="Parcial" onclick="setFilter('Parcial',this)"><span class="dot" style="background:var(--amber)"></span>Parcial</span>
+  <span class="fpill" data-f="NO" onclick="setFilter('NO',this)"><span class="dot" style="background:var(--slate)"></span>No habilitado</span>
+  <span style="width:1px;background:var(--gb);height:18px;margin:0 4px"></span>
+  <span class="fpill" data-f="Base" onclick="setFilter('Base',this)">Base</span>
+  <span class="fpill" data-f="Diferencial" onclick="setFilter('Diferencial',this)">Diferencial</span>
+  <span class="fpill" data-f="Crecimiento" onclick="setFilter('Crecimiento',this)">Crecimiento</span>
+</div>
+
+<main class="content" id="main"></main>
+<footer>Productos · Uso interno</footer>
+
+<script>
+const HAB_BADGE = {
+  "SI":      {cls:"b-si",     lbl:"Habilitado"},
+  "Parcial": {cls:"b-parcial",lbl:"Parcial"},
+  "NO":      {cls:"b-no",     lbl:"No hab."},
+};
+const TIPO_BADGE = {
+  "Base":          {cls:"b-base", lbl:"Base"},
+  "Diferencial":   {cls:"b-dif",  lbl:"Diferencial"},
+  "Crecimiento":   {cls:"b-cre",  lbl:"Crecimiento"},
+  "Base bancaria": {cls:"b-base", lbl:"Base bancaria"},
+};
+function segBadge(s){
+  if(!s) return "";
+  const map={
+    "Personas":"b-per","Jóvenes":"b-jov","Personas/Jóvenes":"b-jov",
+    "Personas/Familias":"b-per","Familias/Menores":"b-per",
+    "Empresas":"b-emp","Pymes":"b-pyme","Personas/Pymes":"b-amb",
+    "Comercios":"b-emp","Comercios/Pymes":"b-pyme",
+    "Empresas/Pymes":"b-pyme","Personas/Empresas":"b-amb",
+    "Premium/Empresas":"b-prem","Personas/Premium":"b-prem",
+    "Asalariados":"b-sal","Asalariados/Empresas":"b-sal",
+    "Microempresas":"b-mic","Agro":"b-agro",
+    "Emprendedores":"b-jov","Emprendedores/Comercio":"b-jov",
+    "Emprendedores/Comercios":"b-jov","Empresas/Proveedores":"b-emp",
+    "Empresas/Personas":"b-amb","Empresas/Comercios":"b-emp",
+    "Personas/Comercios":"b-amb","Personas/Instituciones":"b-amb",
+    "Empresas/Instituciones":"b-emp","Empresas/Fintech":"b-emp",
+    "No bancarizados":"b-mic","Pymes/Empresas":"b-pyme",
+  };
+  const parts=s.split("/").map(p=>p.trim());
+  if(parts.length>1){
+    return `<span class="badge b-amb">${s}</span>`;
+  }
+  const cls=map[s]||"b-amb";
+  return `<span class="badge ${cls}">${s}</span>`;
+}
+
+const DATA = [
+  {bloque:"Captación", cats:[
+    {cat:"Cuentas", rows:[
+      {p:"Caja de ahorro en guaraníes",        d:"Cuenta para depósitos, pagos, transferencias y vinculación inicial.",                                              hab:"SI",      seg:"Personas",          tipo:"Base",          obs:"Puerta de entrada al cliente y plataforma para venta cruzada."},
+      {p:"Caja de ahorro en moneda extranjera", d:"Cuenta en USD/EUR para ahorro, transferencias y operaciones con gastos en divisas.",                              hab:"Parcial",  seg:"Personas/Empresas", tipo:"Base",          obs:"Útil para segmentos premium, comercio exterior y empresas."},
+      {p:"Cuenta básica",                       d:"Cuenta de bajo costo y requisitos simplificados para inclusión financiera.",                                      hab:"SI",      seg:"No bancarizados",   tipo:"Base",          obs:"Facilita captación masiva y bancarización."},
+      {p:"Cuenta nómina",                       d:"Cuenta para acreditación de salarios, beneficios y préstamos por convenio.",                                     hab:"Parcial",  seg:"Asalariados/Empresas",tipo:"Crecimiento",  obs:"Abre oportunidad de convenios y préstamos con descuento salarial."},
+      {p:"Cuenta digital",                      d:"Apertura y operación desde app o web, con tarjeta y servicios digitales.",                                       hab:"SI",      seg:"Personas/Jóvenes",  tipo:"Diferencial",   obs:"Hoy es una expectativa del mercado por bancos digitales."},
+      {p:"Cuenta infantil / menor de edad",     d:"Cuenta de ahorro dirigida a niños y adolescentes bajo reglas de representación legal.",                          hab:"SI",      seg:"Familias/Menores",  tipo:"Crecimiento",   obs:"Permite combinar educación financiera y beneficios por rubro."},
+      {p:"Cuenta joven / universitaria",        d:"Cuenta para estudiantes con beneficios, tarjeta y canales digitales.",                                           hab:"NO",      seg:"Jóvenes",           tipo:"Crecimiento",   obs:"Puede apoyarse en líneas AFD cuando apliquen."},
+      {p:"Cuenta emprendedor",                  d:"Cuenta simple para trabajadores independientes y pequeños comercios.",                                           hab:"NO",      seg:"Emprendedores",     tipo:"Crecimiento",   obs:"Debe integrarse con QR, link de pago y microcrédito."},
+      {p:"Cuenta corriente",                    d:"Cuenta transaccional con chequera, sobregiro y servicios para empresas/personas.",                              hab:"NO",      seg:"Empresas/Profesionales",tipo:"Base bancaria",obs:"Más relevante si la entidad opera como banco."},
+    ]},
+    {cat:"Depósitos", rows:[
+      {p:"CDA / Depósito a plazo",              d:"Inversión a plazo con tasa pactada y vencimiento definido.",                                                    hab:"SI",      seg:"Personas/Empresas", tipo:"Base",          obs:"Clave para fondeo, rentabilidad y retención de excedentes."},
+      {p:"CDA digital",                         d:"Constitución, renovación y rescate/consulta de CDA desde canal digital.",                                       hab:"NO",      seg:"Personas/Empresas", tipo:"Diferencial",   obs:"Reduce fricción y mejora captación sin sucursal."},
+    ]},
+    {cat:"Ahorro", rows:[
+      {p:"Ahorro programado",                   d:"Débito automático periódico para acumular fondos con una meta.",                                                 hab:"Parcial",  seg:"Personas/Familias", tipo:"Base",          obs:"Fideliza y educa financieramente."},
+      {p:"Ahorro meta",                         d:"Ahorro con funcionalidad con objetivo: viaje, vivienda, educación, emergencia.",                                 hab:"NO",      seg:"Personas/Jóvenes",  tipo:"Crecimiento",   obs:"Buen complemento en app y campañas de educación financiera."},
+    ]},
+    {cat:"Inversión", rows:[
+      {p:"Fondos mutuos / fondos de inversión",  d:"Alternativas de inversión administrada para clientes con excedentes.",                                         hab:"NO",      seg:"Premium/Empresas",  tipo:"Diferencial",   obs:"Requiere alianza, licencias o sociedad especializada."},
+    ]},
+  ]},
+
+  {bloque:"Créditos", cats:[
+    {cat:"Consumo", rows:[
+      {p:"Préstamo personal",                   d:"Crédito de libre disponibilidad con cuota fija o variable.",                                                    hab:"SI",      seg:"Personas",          tipo:"Base",          obs:"Producto activo masivo principal."},
+      {p:"Préstamo tasas preferenciales / garantías CDA",d:"Crédito de libre disponibilidad con tasas preferenciales.",                                            hab:"SI",      seg:"Personas",          tipo:"Diferencial",   obs:"Atractivo para clientes recurrentes, inversionistas."},
+      {p:"Préstamo digital inmediato",          d:"Solicitud, aprobación, firma y desembolso desde app/web.",                                                      hab:"Parcial",  seg:"Personas",          tipo:"Diferencial",   obs:"Diferencial competitivo por velocidad y experiencia."},
+      {p:"Préstamo preaprobado",                d:"Oferta calculada por scoring y disponible para contratación rápida.",                                            hab:"SI",      seg:"Personas",          tipo:"Diferencial",   obs:"Mejora conversión y uso de datos internos."},
+      {p:"Compra de deuda / consolidación",     d:"Refinanciamiento de deudas de otras entidades o productos internos.",                                           hab:"SI",      seg:"Personas",          tipo:"Crecimiento",   obs:"Atractivo para clientes con múltiples obligaciones."},
+      {p:"Refinanciación",                      d:"Reestructuración de deuda vigente según capacidad de pago.",                                                    hab:"SI",      seg:"Personas/Empresas", tipo:"Base",          obs:"Importante para gestión de mora y retención."},
+      {p:"Adelanto de sueldo",                  d:"Línea corta asociada a cuenta sueldo o convenio con empresa.",                                                  hab:"NO",      seg:"Asalariados",       tipo:"Diferencial",   obs:"Muy útil para convenios empresariales."},
+      {p:"Crédito educativo",                   d:"Financiamiento para carreras, cursos, posgrados o tecnología educativa.",                                       hab:"NO",      seg:"Jóvenes/Familias",  tipo:"Crecimiento",   obs:"Puede apoyarse en líneas AFD cuando apliquen."},
+    ]},
+    {cat:"Vehículos", rows:[
+      {p:"Crédito vehículo",                    d:"Financiación de autos utilitarios nuevos o usados.",                                                            hab:"SI",      seg:"Personas/Pymes",    tipo:"Base",          obs:"Puede crecer vía alianzas con concesionarias."},
+    ]},
+    {cat:"Vivienda", rows:[
+      {p:"Crédito vivienda fondos propios",     d:"Compra, construcción, ampliación, refacción o terminación con fondos de la entidad.",                           hab:"SI",      seg:"Personas/Familias", tipo:"Crecimiento",   obs:"Producto de posicionamiento y largo plazo."},
+      {p:"Préstamo AFD MI CASA",                d:"Crédito de vivienda canalizado por IFIs con fondeo AFD.",                                                       hab:"SI",      seg:"Personas/Familias", tipo:"Crecimiento",   obs:"Permite competir por plazo/tasa y posicionamiento."},
+      {p:"Che Róga Porã",                       d:"Programa de vivienda para familias/paraguayos elegibles, canalizado por IFIs.",                                hab:"Parcial",  seg:"Personas/Familias", tipo:"Crecimiento",   obs:"Producto social con alto valor reputacional."},
+    ]},
+    {cat:"Pyme", rows:[
+      {p:"Capital operativo Pyme",              d:"Financiamiento para stock, proveedores, caja estacional y operación.",                                          hab:"SI",      seg:"Pymes",             tipo:"Base",          obs:"Producto central para empresas pequeñas y medianas."},
+      {p:"Crédito de inversión Pyme",           d:"Financiamiento de maquinaria, local, tecnología o expansión.",                                                  hab:"SI",      seg:"Pymes",             tipo:"Crecimiento",   obs:"Puede fondearse con AFD u otras líneas."},
+      {p:"Microcrédito",                        d:"Crédito de menor monto para cuentapropistas y microempresas.",                                                  hab:"SI",      seg:"Microempresas",     tipo:"Crecimiento",   obs:"Permite inclusión financiera con metodología diferente."},
+      {p:"Crédito agropecuario",                d:"Financia zafra, insumos, ganadería, maquinaria y ciclos productivos.",                                          hab:"NO",      seg:"Agro",              tipo:"Crecimiento",   obs:"Depende de apetito de riesgo y presencia territorial."},
+    ]},
+    {cat:"Empresas", rows:[
+      {p:"Descuento de cheques/documentos",     d:"Anticipo de fondos contra documentos de cobro.",                                                                hab:"SI",      seg:"Pymes/Empresas",    tipo:"Base",          obs:"Producto de liquidez muy demandado."},
+      {p:"Factoring",                           d:"Compra/anticipo de facturas o derechos de cobro.",                                                              hab:"NO",      seg:"Pymes/Empresas",    tipo:"Diferencial",   obs:"Mejora liquidez y vinculación con empresas."},
+      {p:"Confirming",                          d:"Financiamiento a proveedores con respaldo de la empresa ancla.",                                                 hab:"NO",      seg:"Empresas/Proveedores",tipo:"Diferencial",  obs:"Empaqueta soluciones para empresas de valor."},
+      {p:"Leasing / renting",                   d:"Uso financiado de bienes como vehículos, maquinaria o equipos.",                                                hab:"NO",      seg:"Pymes/Empresas",    tipo:"Diferencial",   obs:"Puede diferenciar oferta de inversión productiva."},
+      {p:"Garantías bancarias",                 d:"Garantías de cumplimiento, anticipo, alquiler, judiciales u otras.",                                            hab:"NO",      seg:"Empresas",          tipo:"Base bancaria",  obs:"Relevante para empresas y contratistas."},
+    ]},
+  ]},
+
+  {bloque:"Medios de pago", cats:[
+    {cat:"Tarjetas", rows:[
+      {p:"Tarjeta de débito física",            d:"Tarjeta asociada a cuenta para compras y servicios.",                                                           hab:"SI",      seg:"Personas",          tipo:"Base",          obs:"Debe estar integrada a app y canales 24/7."},
+      {p:"Tarjeta de débito virtual",           d:"Tarjeta generada digitalmente para compras online y billeteras.",                                               hab:"NO",      seg:"Personas/Jóvenes",  tipo:"Diferencial",   obs:"Aumenta seguridad y uso inmediato."},
+      {p:"Tarjeta de crédito física",           d:"Línea de crédito para compras, cuotas y beneficios.",                                                           hab:"SI",      seg:"Personas",          tipo:"Base",          obs:"Compite por beneficios, cuotas, reintegros y app."},
+      {p:"Tarjeta de crédito virtual",          d:"Versión digital para compras online o activación inmediata.",                                                   hab:"NO",      seg:"Personas",          tipo:"Diferencial",   obs:"Útil como complemento o reemplazo temporal del plástico."},
+      {p:"Tarjeta corporativa",                 d:"Tarjeta para gastos empresariales, viáticos y compras de la empresa.",                                          hab:"NO",      seg:"Empresas",          tipo:"Crecimiento",   obs:"Facilita control de gastos y vinculación empresa."},
+    ]},
+    {cat:"QR", rows:[
+      {p:"Pagos QR interoperable",              d:"Pago desde cualquier cuenta mediante código QR.",                                                               hab:"SI",      seg:"Personas/Comercios", tipo:"Base",          obs:"Necesario para competir en transaccionalidad diaria."},
+      {p:"QR comercio",                         d:"Cobros con QR para comercios, emprendedores y profesionales.",                                                  hab:"SI",      seg:"Comercios/Pymes",   tipo:"Crecimiento",   obs:"Captura flujo de ventas y permite adquirir clientes Pyme."},
+      {p:"QR en cuotas",                        d:"Financiamiento de QR en cuotas con tarjeta o línea asociada.",                                                  hab:"NO",      seg:"Personas/Comercios", tipo:"Crecimiento",   obs:"Incrementa ticket promedio y competitividad de tarjetas."},
+    ]},
+    {cat:"POS", rows:[
+      {p:"POS físico",                          d:"Terminal para cobro con tarjeta en comercios.",                                                                 hab:"SI",      seg:"Comercios/Pymes",   tipo:"Base",          obs:"Vincula comercios y genera ingresos por adquirencia."},
+      {p:"POS móvil / mPOS",                    d:"Terminal o solución móvil para pequeños comercios.",                                                            hab:"NO",      seg:"Emprendedores/Comercio",tipo:"Crecimiento", obs:"Adecuado para comercios pequeños y delivery."},
+    ]},
+    {cat:"Digital", rows:[
+      {p:"Link de pago",                        d:"Cobro remoto enviado por WhatsApp, email o redes sociales.",                                                    hab:"NO",      seg:"Emprendedores/Comercios",tipo:"Crecimiento", obs:"Muy útil para ventas por redes sociales."},
+      {p:"E-commerce / Botón de pago / pasarela",d:"Integración para tiendas online y cobros web.",                                                               hab:"NO",      seg:"Empresas/Comercios", tipo:"Crecimiento",   obs:"Permite captar negocios digitales."},
+      {p:"Débito automático",                   d:"Cobro periódico de servicios, cuotas, seguros y préstamos.",                                                    hab:"SI",      seg:"Personas/Empresas",  tipo:"Base",          obs:"Reduce fricción y mejora cobranza."},
+    ]},
+    {cat:"Confirming", rows:[
+      {p:"Confirming",                          d:"Confirming ticket promedio y competitividad de tarjetas.",                                                      hab:"NO",      seg:"Personas/Comercios", tipo:"Crecimiento",   obs:"Incrementa ticket promedio y competitividad de tarjetas."},
+    ]},
+  ]},
+
+  {bloque:"Canales digitales", cats:[
+    {cat:"App", rows:[
+      {p:"App móvil transaccional",             d:"Saldos, movimientos, pagos, transferencias, tarjetas y préstamos.",                                             hab:"SI",      seg:"Personas",          tipo:"Base",          obs:"Canal central de competitividad."},
+    ]},
+    {cat:"Web", rows:[
+      {p:"Home banking personas",               d:"Portal web para operaciones de clientes individuales.",                                                         hab:"SI",      seg:"Personas",          tipo:"Base",          obs:"Debe complementar la app."},
+      {p:"Home banking",                        d:"Portal web para pagos masivos, proveedores, salarios, transferencias de empresas.",                             hab:"NO",      seg:"Empresas",          tipo:"Crecimiento",   obs:"Clave para captar empresas y nóminas."},
+    ]},
+    {cat:"Onboarding", rows:[
+      {p:"Apertura de cuenta 100% digital",     d:"Alta de cliente desde app/web con validación de identidad.",                                                    hab:"NO",      seg:"Personas",          tipo:"Diferencial",   obs:"Reduce costo de captación y fricción comercial."},
+    ]},
+    {cat:"Autogestión", rows:[
+      {p:"Autogestión",                         d:"Bloqueo/desbloqueo de tarjetas para gestionar seguridad de tarjetas.",                                          hab:"NO",      seg:"Personas",          tipo:"Crecimiento",   obs:"Reclamaciones y mejora experiencia."},
+      {p:"Cambio de PIN/límites/aviso de viaje",d:"Opciones de control desde app o web.",                                                                          hab:"NO",      seg:"Personas",          tipo:"Crecimiento",   obs:"Aumenta percepción de seguridad y autonomía."},
+    ]},
+    {cat:"Pagos", rows:[
+      {p:"Pago de servicios desde app/web",     d:"Servicios públicos, privados, tarjetas, préstamos, colegio y otros.",                                           hab:"SI",      seg:"Personas/Empresas", tipo:"Base",          obs:"Funcionalidad de uso frecuente."},
+    ]},
+    {cat:"Transferencias", rows:[
+      {p:"Transferencias SIPAP/SPI 24/7",       d:"Transferencias interbancarias, rápidas y disponibles todos los días.",                                          hab:"SI",      seg:"Personas/Empresas", tipo:"Base",          obs:"El SPI del BCP es estándar para velocidad y disponibilidad."},
+    ]},
+    {cat:"Atención", rows:[
+      {p:"Chatbot / WhatsApp / atención digital",d:"Atención, consultas, reclamos y seguimiento de solicitudes.",                                                  hab:"SI",      seg:"Personas/Empresas", tipo:"Diferencial",   obs:"Mejora eficiencia y satisfacción."},
+    ]},
+    {cat:"Documentos", rows:[
+      {p:"Extractos y constancias digitales",   d:"Descarga de extractos, certificados, contratos y comprobantes.",                                                hab:"NO",      seg:"Personas/Empresas", tipo:"Diferencial",   obs:"Reduce atención presencial."},
+    ]},
+    {cat:"Firma", rows:[
+      {p:"Firma/consentimiento digital",        d:"Formalización digital de contratos, solicitudes y autorizaciones.",                                             hab:"NO",      seg:"Personas/Empresas", tipo:"Diferencial",   obs:"Clave para escalar productos digitales."},
+    ]},
+  ]},
+
+  {bloque:"Servicios transaccionales", cats:[
+    {cat:"Pagos", rows:[
+      {p:"Pago de impuestos y tasas",           d:"Pago de obligaciones públicas desde canales de la entidad.",                                                    hab:"SI",      seg:"Personas/Empresas", tipo:"Base",          obs:"Incrementa uso transaccional."},
+    ]},
+    {cat:"Giros", rows:[
+      {p:"Giros nacionales",                    d:"Envío/recepción de dinero local.",                                                                              hab:"NO",      seg:"Personas",          tipo:"Base",          obs:"Útil para segmentos no bancarizados e interior."},
+    ]},
+    {cat:"Remesas", rows:[
+      {p:"Remesas internacionales",             d:"Recepción o envío de dinero desde/hacia el exterior.",                                                          hab:"NO",      seg:"Personas",          tipo:"Crecimiento",   obs:"Puede captar paraguayos no residentes y familias."},
+    ]},
+    {cat:"Cambio", rows:[
+      {p:"Compra/venta de moneda",              d:"Cambio de USD, EUR, BRL u otras monedas.",                                                                      hab:"SI",      seg:"Personas/Empresas", tipo:"Base bancaria",  obs:"Necesario para clientes con operaciones en divisas."},
+    ]},
+    {cat:"Recargas", rows:[
+      {p:"Recargas de telefonía/servicios",     d:"Recargas y pagos de bajo monto desde canales digitales.",                                                       hab:"SI",      seg:"Personas",          tipo:"Crecimiento",   obs:"Aumenta recurrencia de uso."},
+    ]},
+    {cat:"Alertas", rows:[
+      {p:"Alertas SMS/email/push",              d:"Notificaciones de movimientos, compras, vencimientos y acreditaciones.",                                        hab:"SI",      seg:"Personas/Empresas", tipo:"Base",          obs:"Reduce fraude y mejora control."},
+    ]},
+  ]},
+
+  {bloque:"Empresas", cats:[
+    {cat:"Cuentas", rows:[
+      {p:"Cuenta empresa / cuenta Pyme",        d:"Cuenta transaccional con servicios integrados para negocios.",                                                  hab:"NO",      seg:"Empresas/Pymes",    tipo:"Base",          obs:"Puerta de entrada a soluciones empresariales."},
+    ]},
+    {cat:"Nómina", rows:[
+      {p:"Pago de salarios",                    d:"Servicio de acreditación masiva de haberes.",                                                                   hab:"NO",      seg:"Empresas/Asalariados",tipo:"Crecimiento",  obs:"Captura personas y genera venta cruzada."},
+    ]},
+    {cat:"Pagos", rows:[
+      {p:"Pago a proveedores",                  d:"Transferencias masivas y administración de pagos.",                                                             hab:"NO",      seg:"Empresas",          tipo:"Crecimiento",   obs:"Servicio de valor para empresas medianas."},
+    ]},
+    {cat:"Recaudación", rows:[
+      {p:"Servicio de recaudación",             d:"Cobro de cuotas, facturas, servicios o aranceles por múltiples canales.",                                      hab:"SI",      seg:"Empresas/Instituciones",tipo:"Crecimiento", obs:"Genera float y transaccionalidad."},
+    ]},
+    {cat:"Cash management", rows:[
+      {p:"Cash management",                     d:"Herramientas de liquidez, conciliación, barrido de cuentas y reportes.",                                        hab:"NO",      seg:"Empresas",          tipo:"Diferencial",   obs:"Valorado por empresas medianas y grandes."},
+    ]},
+    {cat:"Comex", rows:[
+      {p:"Cartas de crédito / cobranzas documentarias",d:"Servicios de comercio exterior para importadores/exportadores.",                                         hab:"NO",      seg:"Empresas",          tipo:"Base bancaria",  obs:"Requiere estructura especializada."},
+      {p:"Transferencias internacionales",      d:"Envío/recepción de fondos del exterior.",                                                                       hab:"SI",      seg:"Empresas/Personas",  tipo:"Base bancaria",  obs:"Clave para clientes de comercio exterior."},
+    ]},
+  ]},
+
+  {bloque:"Seguros", cats:[
+    {cat:"Vida", rows:[
+      {p:"Seguro de vida",                      d:"Cobertura asociada a préstamos o independiente.",                                                               hab:"SI",      seg:"Personas",          tipo:"Base",          obs:"Obligatorio o recomendado en créditos; genera protección y consumo."},
+    ]},
+    {cat:"Desempleo", rows:[
+      {p:"Seguro de desempleo",                 d:"Cobertura de cuotas ante pérdida laboral.",                                                                     hab:"SI",      seg:"Asalariados",       tipo:"Base",          obs:"Complementa préstamos y tarjetas."},
+    ]},
+    {cat:"Hogar", rows:[
+      {p:"Seguro de hogar/incendio",            d:"Cobertura de inmueble, obligatoria en vivienda cuando corresponda.",                                            hab:"SI",      seg:"Personas/Familias", tipo:"Base",          obs:"Clave en crédito vivienda."},
+    ]},
+    {cat:"Vehículo", rows:[
+      {p:"Seguro vehicular",                    d:"Cobertura asociada a crédito auto o venta cruzada.",                                                            hab:"SI",      seg:"Personas/Pymes",    tipo:"Base",          obs:"Complementa crédito vehículo."},
+    ]},
+    {cat:"Tarjetas", rows:[
+      {p:"Seguro de protección de tarjetas/fraude",d:"Protección contra robo, clonación o consumos no reconocidos según póliza.",                                  hab:"NO",      seg:"Personas",          tipo:"Crecimiento",   obs:"Aumenta seguridad percibida."},
+    ]},
+  ]},
+
+  {bloque:"Fidelización", cats:[
+    {cat:"Beneficios", rows:[
+      {p:"Asistencia hogar/médica/viaje",       d:"Servicios complementarios para clientes y familias.",                                                           hab:"SI",      seg:"Personas/Premium",  tipo:"Diferencial",   obs:"Potencia paquetes premium."},
+      {p:"Beneficios / Cashback/reintegros",    d:"Devoluciones por compras con tarjeta o QR en rubros definidos.",                                               hab:"SI",      seg:"Personas",          tipo:"Diferencial",   obs:"Aumenta uso de tarjeta, QR y app."},
+    ]},
+    {cat:"Beneficios", rows:[
+      {p:"Club de descuentos",                  d:"Red de comercios con promociones para clientes.",                                                               hab:"NO",      seg:"Personas",          tipo:"Crecimiento",   obs:"Diferencial comercial visible."},
+    ]},
+    {cat:"Puntos", rows:[
+      {p:"Programa de puntos/millas",           d:"Acumulación de puntos canjeables por beneficios.",                                                              hab:"NO",      seg:"Personas",          tipo:"Crecimiento",   obs:"Fideliza clientes de alto consumo."},
+    ]},
+    {cat:"Referidos", rows:[
+      {p:"Programa de referidos",               d:"Incentivos por traer nuevos clientes.",                                                                         hab:"NO",      seg:"Personas",          tipo:"Crecimiento",   obs:"Bajo costo de captación si se diseña bien."},
+    ]},
+    {cat:"Segmentos", rows:[
+      {p:"Paquetes premium/preferentes",        d:"Atención diferencial, tarjetas superiores, tasas y beneficios.",                                               hab:"NO",      seg:"Premium",           tipo:"Diferencial",   obs:"Mejora rentabilidad por cliente."},
+    ]},
+  ]},
+
+  {bloque:"Emergentes", cats:[
+    {cat:"Datos", rows:[
+      {p:"Scoring alternativo",                 d:"Uso de datos transaccionales y comportamiento para evaluación crediticia.",                                     hab:"NO",      seg:"Personas/Pymes",    tipo:"Diferencial",   obs:"Permite atender segmentos con historial limitado."},
+    ]},
+    {cat:"IA", rows:[
+      {p:"Asistente financiero con IA",         d:"Alertas inteligentes de gastos, vencimientos, ahorro y salud financiera.",                                      hab:"NO",      seg:"Personas",          tipo:"Diferencial",   obs:"Puede elevar experiencia y educación financiera."},
+    ]},
+    {cat:"Marketplace", rows:[
+      {p:"Marketplace de productos/servicios",  d:"Espacio en app para ofertas, comercios, productos y servicios.",                                                hab:"NO",      seg:"Personas/Comercios", tipo:"Crecimiento",   obs:"Incrementa recurrencia y alianzas comerciales."},
+    ]},
+    {cat:"Open finance", rows:[
+      {p:"Integraciones/API para empresas",     d:"Servicios de conectividad para conciliación, pagos o reportes.",                                                hab:"NO",      seg:"Empresas/Fintech",  tipo:"Diferencial",   obs:"Requiere madurez tecnológica y controles."},
+    ]},
+  ]},
+];
+
+// ── STATE ──────────────────────────────────────────────────────────
+let activeTab = "todos";
+let activeFilter = "todos"; // hab or tipo filter
+
+function matchesFilter(row) {
+  if (activeFilter === "todos") return true;
+  if (["SI","Parcial","NO"].includes(activeFilter)) return row.hab === activeFilter;
+  return row.tipo === activeFilter;
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────
+function rowHTML(row) {
+  const hb = HAB_BADGE[row.hab] || {cls:"b-no",lbl:row.hab};
+  const tb = TIPO_BADGE[row.tipo] || {cls:"b-base",lbl:row.tipo};
+  const tdCls = row.hab==="NO" ? " class='no-hab'" : "";
+  return `<tr>
+    <td${tdCls}><div class="prod-name">${row.p}</div><div class="prod-desc">${row.d}</div></td>
+    <td><span class="badge ${hb.cls}">${hb.lbl}</span></td>
+    <td>${segBadge(row.seg) || '—'}</td>
+    <td><span class="badge ${tb.cls}">${tb.lbl}</span></td>
+    <td class="obs">${row.obs}</td>
+  </tr>`;
+}
+
+function tableHTML(rows) {
+  const vis = rows.filter(matchesFilter);
+  if (!vis.length) return "";
+  return `<div class="tbl-wrap">
+    <table>
+      <colgroup>
+        <col style="width:28%">
+        <col style="width:11%">
+        <col style="width:14%">
+        <col style="width:12%">
+        <col style="width:35%">
+      </colgroup>
+      <thead><tr>
+        <th>Producto / Servicio</th>
+        <th>Habilitado</th>
+        <th>Segmento</th>
+        <th>Tipo</th>
+        <th>Observación estratégica</th>
+      </tr></thead>
+      <tbody>${vis.map(rowHTML).join("")}</tbody>
+    </table>
+  </div>`;
+}
+
+function render() {
+  const nav = document.getElementById("nav");
+  const main = document.getElementById("main");
+  const statsbar = document.getElementById("statsbar");
+  nav.innerHTML = ""; main.innerHTML = "";
+
+  const isTodos = activeTab === "todos";
+
+  // Todos tab
+  const tTodos = document.createElement("div");
+  tTodos.className = "tab" + (isTodos ? " on" : "");
+  tTodos.textContent = "Todos";
+  tTodos.onclick = () => { activeTab = "todos"; render(); };
+  nav.appendChild(tTodos);
+
+  // Build tabs + collect counts per bloque
+  const bloqueCounts = {};
+  DATA.forEach(blq => {
+    const allRows = blq.cats.flatMap(c => c.rows);
+    const vis = allRows.filter(matchesFilter).length;
+    bloqueCounts[blq.bloque] = vis;
+
+    const t = document.createElement("div");
+    t.className = "tab" + (!isTodos && activeTab===blq.bloque ? " on" : "");
+    t.innerHTML = `${blq.bloque}<span class="tcnt">${vis}</span>`;
+    t.onclick = () => { activeTab = blq.bloque; render(); };
+    nav.appendChild(t);
+  });
+
+  // Stats — scoped to active tab and active filter
+  const scopedRows = isTodos
+    ? DATA.flatMap(b => b.cats.flatMap(c => c.rows)).filter(matchesFilter)
+    : DATA.filter(b => b.bloque === activeTab).flatMap(b => b.cats.flatMap(c => c.rows)).filter(matchesFilter);
+
+  const totalVis  = scopedRows.length;
+  const totalSI   = scopedRows.filter(r => r.hab==="SI").length;
+  const totalPar  = scopedRows.filter(r => r.hab==="Parcial").length;
+  const totalNO   = scopedRows.filter(r => r.hab==="NO").length;
+
+  statsbar.innerHTML = `
+    <div class="stat"><div class="stat-n">${totalVis}</div><div class="stat-l">Total${isTodos?'':' en '+activeTab}</div></div>
+    <div class="stat" style="border-color:var(--gbg)"><div class="stat-n" style="color:var(--green)">${totalSI}</div><div class="stat-l">Habilitados</div></div>
+    <div class="stat" style="border-color:var(--abg)"><div class="stat-n" style="color:var(--amber)">${totalPar}</div><div class="stat-l">Parciales</div></div>
+    <div class="stat" style="border-color:var(--sbg)"><div class="stat-n" style="color:var(--slate)">${totalNO}</div><div class="stat-l">No habilitados</div></div>
+  `;
+
+  const bloquesToShow = isTodos ? DATA : DATA.filter(b => b.bloque === activeTab);
+
+  bloquesToShow.forEach((blq, bi) => {
+    const hasContent = blq.cats.some(cat => cat.rows.some(matchesFilter));
+    if (!hasContent) return;
+
+    const block = document.createElement("div");
+    block.className = "cat-block";
+
+    const heading = isTodos ? `<div class="cat-heading">
+      <div class="cat-num">${String(bi+1).padStart(2,"0")}</div>
+      <span class="cat-title-txt">${blq.bloque}</span>
+    </div>` : "";
+
+    const sections = blq.cats.map(cat => {
+      const t = tableHTML(cat.rows);
+      if (!t) return "";
+      return `<div class="sec">
+        <div class="sec-hdr"><div class="sec-bar"></div><span class="sec-lbl">${cat.cat}</span></div>
+        ${t}
+      </div>`;
+    }).join("");
+
+    block.innerHTML = heading + sections;
+    main.appendChild(block);
+  });
+
+  if (!main.children.length) {
+    main.innerHTML = `<p style="color:var(--gt);padding:20px 0;font-size:13px">Sin productos con ese filtro.</p>`;
+  }
+
+  syncUI();
+}
+
+function setFilter(f, el) {
+  activeFilter = f;
+  render();
+}
+// setHab/setTipo removed — filter bar handles all filtering
+
+function syncUI() {
+  document.querySelectorAll(".fpill").forEach(p => p.classList.toggle("on", p.dataset.f === activeFilter));
+
+}
+
+// Date
+const d = new Date();
+const mo = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+document.getElementById("fecha").textContent = d.getFullYear();
+
+// Sticky offset
+function updateSticky() {
+  const h = document.getElementById("hdr").offsetHeight;
+  document.getElementById("fbar").style.top = h + "px";
+  document.getElementById("statsbar").style.top = h + "px";
+}
+window.addEventListener("resize", updateSticky);
+updateSticky();
+
+render();
+</script>
+</body>
+</html>
